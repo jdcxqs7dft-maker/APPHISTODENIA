@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Inventario de Histología</title>
+    <style>
+        body {
+            font-family: system-ui, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: #f4f4f6;
+        }
+        header {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 10px 20px;
+        }
+        header h1 {
+            margin: 0;
+            font-size: 20px;
+        }
+        main {
+            padding: 15px 20px;
+        }
+        .tabs-bar {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .tab-button {
+            padding: 6px 12px;
+            border-radius: 16px;
+            border: none;
+            cursor: pointer;
+            font-size: 13px;
+            background: #95a5a6;
+            color: #fff;
+        }
+        .tab-button.active {
+            background: #1abc9c;
+        }
+        .panel {
+            background: #ffffff;
+            padding: 10px 12px;
+            margin-bottom: 12px;
+            border-radius: 6px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+        h2 {
+            margin-top: 0;
+        }
+        .row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        .col-3, .col-4 {
+            flex: 1 1 220px;
+            min-width: 180px;
+        }
+        label {
+            display: block;
+            font-size: 12px;
+            margin-bottom: 2px;
+        }
+        input[type="text"],
+        input[type="number"],
+        input[type="date"],
+        select {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 4px 6px;
+            border-radius: 4px;
+            border: 1px solid #bdc3c7;
+            font-size: 13px;
+        }
+        .btn {
+            padding: 6px 10px;
+            border-radius: 4px;
+            border: none;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .btn-primary { background: #3498db; color: #fff; }
+        .btn-secondary { background: #7f8c8d; color: #fff; }
+        .btn-danger { background: #e74c3c; color: #fff; }
+        .btn-export { background: #16a085; color: #fff; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+        th, td {
+            border: 1px solid #ecf0f1;
+            padding: 4px 6px;
+            text-align: left;
+        }
+        th {
+            background: #ecf0f1;
+            cursor: pointer;
+        }
+        tr:nth-child(even) td {
+            background: #fafafa;
+        }
+        tr.highlight td {
+            background: #ffefef;
+        }
+        .small-text {
+            font-size: 11px;
+            color: #7f8c8d;
+        }
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+<header>
+    <h1>Inventario de productos de Histología</h1>
+</header>
+
+<main>
+    <div class="tabs-bar">
+        <button class="tab-button active" data-tab="registro">Registro</button>
+        <button class="tab-button" data-tab="disponibilidad">Disponibilidad</button>
+        <button class="tab-button" data-tab="alertas">Alertas</button>
+    </div>
+
+    <div id="tab-registro" class="panel tab-panel">
+        <h2>Registro de productos</h2>
+        <div class="row">
+            <div class="col-3">
+                <label>Nombre del producto</label>
+                <input type="text" id="histNombre" list="histNombreLista">
+                <datalist id="histNombreLista"></datalist>
+            </div>
+            <div class="col-3">
+                <label>Referencia</label>
+                <input type="text" id="histReferencia" list="histReferenciaLista">
+                <datalist id="histReferenciaLista"></datalist>
+            </div>
+            <div class="col-3">
+                <label>Número de lote</label>
+                <input type="text" id="histLote">
+            </div>
+            <div class="col-3">
+                <label>Proveedor</label>
+                <input type="text" id="histProveedor" list="histProveedorLista" placeholder="Escribe o elige de la lista">
+                <datalist id="histProveedorLista"></datalist>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-3">
+                <label>Presentación</label>
+                <input type="text" id="histPresentacion" placeholder="Ej. Caja 100 láminas">
+            </div>
+            <div class="col-3">
+                <label>Fecha de caducidad</label>
+                <div style="display:flex; gap:4px; align-items:center;">
+                    <input type="date" id="histCaducidad" style="flex:1;">
+                    <button type="button" class="btn btn-secondary" id="btnHistNoVence">No vence</button>
+                </div>
+            </div>
+            <div class="col-3">
+                <label>Cantidad por presentación</label>
+                <input type="number" id="histCantidad" min="0" value="0">
+            </div>
+            <div class="col-3">
+                <label>Localización</label>
+                <select id="histLocalizacion">
+                    <option value="">(Seleccionar)</option>
+                    <option value="SALA DE AUTOPSIA">Sala de autopsia</option>
+                    <option value="ZONA SPECTRA">Zona SPECTRA</option>
+                    <option value="MESA DE REPARTO">Mesa de reparto</option>
+                    <option value="ÁREA DE CORTE">Área de corte</option>
+                    <option value="ÁREA DE BLOQUES">Área de bloques</option>
+                    <option value="SALA MACRO ARMARIO 1">Sala macro armario 1</option>
+                    <option value="SALA MACRO ARMARIO FLAMABLE">Sala macro armario flamable</option>
+                    <option value="SALA MACRO">Sala macro</option>
+                    <option value="ALMACÉN">Almacén</option>
+                </select>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-3">
+                <label>Estado del producto</label>
+                <select id="histEstado">
+                    <option value="NUEVO">Nuevo</option>
+                    <option value="EN USO">En uso</option>
+                    <option value="DESCARTADO">Descartado</option>
+                </select>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-3">
+                <button class="btn btn-primary" id="btnGuardarHist">Guardar / añadir</button>
+            </div>
+        </div>
+        <p class="small-text">Los datos se guardan en este navegador (localStorage). Todos los campos son obligatorios. Si el producto no caduca, usa el botón “No vence”.</p>
+
+        <div class="panel">
+            <h2>Listado de productos</h2>
+            <div class="row">
+                <div class="col-4">
+                    <label>Buscar</label>
+                    <input type="text" id="histBuscar" placeholder="Buscar por nombre, referencia o lote">
+                </div>
+                <div class="col-3">
+                    <label>Filtrar por proveedor</label>
+                    <select id="histFiltroProveedor">
+                        <option value="">(Todos)</option>
+                    </select>
+                </div>
+                <div class="col-3">
+                    <label>&nbsp;</label>
+                    <button class="btn btn-export" id="btnExportHist">Exportar CSV</button>
+                </div>
+                <div class="col-3">
+                    <label>&nbsp;</label>
+                    <input type="file" id="histImportFile" accept=".csv" style="display:none;">
+                    <button class="btn btn-primary" id="btnImportHist">Importar CSV</button>
+                </div>
+            </div>
+            <div id="histTablaRegistro"></div>
+        </div>
+    </div>
+
+    <div id="tab-disponibilidad" class="panel tab-panel hidden">
+        <h2>Disponibilidad por referencia</h2>
+        <p class="small-text">Resumen de unidades por referencia (nuevas y en uso).</p>
+        <div class="row">
+            <div class="col-4">
+                <label>Filtrar por referencia</label>
+                <input type="text" id="histFiltroDisponibilidad" placeholder="Escribe parte de la referencia">
+            </div>
+        </div>
+        <div id="histTablaDisponibilidad"></div>
+    </div>
+
+    <div id="tab-alertas" class="panel tab-panel hidden">
+        <h2>Alertas</h2>
+        <div class="panel">
+            <h3>Alertas de caducidad</h3>
+            <p class="small-text">Productos con caducidad próxima (30 días o menos) o ya caducados.</p>
+            <div id="histTablaAlertasCad"></div>
+        </div>
+        <div class="panel">
+            <h3>Alertas de bajo stock</h3>
+            <p class="small-text">Se consideran bajo stock las entradas con cantidad menor o igual a 2 (no descartadas).</p>
+            <div id="histTablaAlertasStock"></div>
+        </div>
+    </div>
+</main>
+
+<script>
+    var STORAGE_KEY_HIST = 'inventarioHistologia_v3';
+    var histologia = [];
+    var histEditId = null;
+    var histSortCol = 'id';
+    var histSortDir = 'asc';
+    var histDispSortCol = 'referencia';
+    var histDispSortDir = 'asc';
+    var histNoVenceFlag = false; // indica si el registro actual es "no vence"
+
+    var PROVEEDORES_BASE = [
+        'LEICA',
+        'ROCHE',
+        'MENARINI',
+        'SYSMEX',
+        'CASA ALVAREZ',
+        'ORION',
+        'PAPELERIA'
+    ];
+
+    function cambiarTab(tab) {
+        document.querySelectorAll('.tab-button').forEach(function(btn){
+            btn.classList.toggle('active', btn.getAttribute('data-tab') === tab);
+        });
+        document.querySelectorAll('.tab-panel').forEach(function(panel){
+            panel.classList.add('hidden');
+        });
+        var pId = 'tab-' + tab;
+        var panel = document.getElementById(pId);
+        if (panel) panel.classList.remove('hidden');
+    }
+
+    document.querySelectorAll('.tab-button').forEach(function(btn){
+        btn.addEventListener('click', function(){
+            cambiarTab(this.getAttribute('data-tab'));
+        });
+    });
+
+    // Botón "No vence"
+    document.addEventListener('DOMContentLoaded', function(){
+        var btnNoVence = document.getElementById('btnHistNoVence');
+        var inputCad = document.getElementById('histCaducidad');
+        if (btnNoVence && inputCad) {
+            btnNoVence.addEventListener('click', function(){
+                histNoVenceFlag = true;
+                inputCad.value = '';
+                alert('Marcado como "No vence".');
+            });
+            inputCad.addEventListener('change', function(){
+                if (this.value) {
+                    histNoVenceFlag = false;
+                }
+            });
+        }
+    });
+
+    function diasRestantes(fechaCad, sinCaducidad) {
+        if (sinCaducidad) return null;
+        if (!fechaCad) return null;
+        var hoy = new Date();
+        var f = new Date(fechaCad);
+        if (isNaN(f.getTime())) return null;
+        var diffMs = f - new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
+        return Math.floor(diffMs / (1000 * 60 * 60 * 24));
+    }
+
+    function ahoraISO() {
+        return new Date().toISOString();
+    }
+
+    function formatearFechaHora(iso) {
+        if (!iso) return '';
+        var d = new Date(iso);
+        if (isNaN(d.getTime())) return '';
+        return d.toLocaleString();
+    }
+
+    function cargarDatosHist() {
+        var raw = localStorage.getItem(STORAGE_KEY_HIST);
+        if (raw) {
+            try {
+                var datos = JSON.parse(raw);
+                if (Array.isArray(datos)) {
+                    histologia = datos;
+                } else {
+                    histologia = [];
+                }
+            } catch (e) {
+                histologia = [];
+            }
+        } else {
+            histologia = [];
+        }
+    }
+
+    function guardarDatosHist() {
+        localStorage.setItem(STORAGE_KEY_HIST, JSON.stringify(histologia));
+    }
+
+    function generarIdHist() {
+        if (histologia.length === 0) return 1;
+        var maxId = 0;
+        for (var i = 0; i < histologia.length; i++) {
+            var val = parseInt(histologia[i].id, 10);
+            if (!isNaN(val) && val > maxId) maxId = val;
+        }
+        return maxId + 1;
+    }
+
+    function actualizarDatalistsHist() {
+        var nombres = new Set();
+        var refs = new Set();
+        var provs = new Set(PROVEEDORES_BASE.map(function(p){ return p; }));
+
+        histologia.forEach(function(it){
+            if (it.nombre) nombres.add(it.nombre);
+            if (it.referencia) refs.add(it.referencia);
+            if (it.proveedor) provs.add(it.proveedor.toUpperCase());
+        });
+
+        var nombreList = document.getElementById('histNombreLista');
+        var refList = document.getElementById('histReferenciaLista');
+        var provList = document.getElementById('histProveedorLista');
+        var provFiltro = document.getElementById('histFiltroProveedor');
+
+        if (nombreList) {
+            nombreList.innerHTML = '';
+            nombres.forEach(function(n){
+                var opt = document.createElement('option');
+                opt.value = n;
+                nombreList.appendChild(opt);
+            });
+        }
+        if (refList) {
+            refList.innerHTML = '';
+            refs.forEach(function(r){
+                var opt2 = document.createElement('option');
+                opt2.value = r;
+                refList.appendChild(opt2);
+            });
+        }
+        if (provList) {
+            provList.innerHTML = '';
+            Array.from(provs).sort().forEach(function(p){
+                var opt3 = document.createElement('option');
+                opt3.value = p;
+                provList.appendChild(opt3);
+            });
+        }
+        if (provFiltro) {
+            var current = provFiltro.value;
+            provFiltro.innerHTML = '';
+            var baseOpt = document.createElement('option');
+            baseOpt.value = '';
+            baseOpt.textContent = '(Todos)';
+            provFiltro.appendChild(baseOpt);
+            Array.from(provs).sort().forEach(function(p){
+                var op = document.createElement('option');
+                op.value = p;
+                op.textContent = p;
+                provFiltro.appendChild(op);
+            });
+            if (current) {
+                provFiltro.value = current;
+                if (provFiltro.value !== current) {
+                    provFiltro.value = '';
+                }
+            }
+        }
+    }
+
+    function ordenarDatosHist(data) {
+        data.sort(function(a, b) {
+            var va = a[histSortCol];
+            var vb = b[histSortCol];
+            if (histSortCol === 'cantidadPresentacion') {
+                va = parseInt(va, 10); if (isNaN(va)) va = 0;
+                vb = parseInt(vb, 10); if (isNaN(vb)) vb = 0;
+            } else if (histSortCol === 'fechaCaducidad' || histSortCol === 'ultimaActualizacion') {
+                va = va ? new Date(va).getTime() : 0;
+                vb = vb ? new Date(vb).getTime() : 0;
+            } else {
+                va = (va || '').toString().toLowerCase();
+                vb = (vb || '').toString().toLowerCase();
+            }
+            if (va < vb) return (histSortDir === 'asc') ? -1 : 1;
+            if (va > vb) return (histSortDir === 'asc') ? 1 : -1;
+            return 0;
+        });
+    }
+
+    function renderTablaHist() {
+        var cont = document.getElementById('histTablaRegistro');
+        if (!cont) return;
+
+        if (histologia.length === 0) {
+            cont.innerHTML = '<p class="small-text">No hay productos de histología registrados.</p>';
+            actualizarDatalistsHist();
+            return;
+        }
+
+        var filtro = document.getElementById('histBuscar').value.toLowerCase();
+        var filtroProvSel = document.getElementById('histFiltroProveedor').value;
+
+        var data = [];
+        for (var i = 0; i < histologia.length; i++) {
+            var it = histologia[i];
+            if (filtro) {
+                var texto = ((it.nombre || '') + ' ' + (it.referencia || '') + ' ' + (it.lote || '')).toLowerCase();
+                if (texto.indexOf(filtro) === -1) continue;
+            }
+            if (filtroProvSel) {
+                var provIt = (it.proveedor || '').toUpperCase();
+                if (provIt !== filtroProvSel.toUpperCase()) continue;
+            }
+            data.push(it);
+        }
+
+        if (data.length === 0) {
+            cont.innerHTML = '<p class="small-text">No hay registros que coincidan con la búsqueda / filtro.</p>';
+            actualizarDatalistsHist();
+            return;
+        }
+
+        ordenarDatosHist(data);
+
+        function thLabel(col, texto) {
+            var arrow = '';
+            if (histSortCol === col) arrow = (histSortDir === 'asc') ? ' ▲' : ' ▼';
+            return '<th data-col="' + col + '">' + texto + arrow + '</th>';
+        }
+
+        var html = '<table><thead><tr>' +
+            thLabel('id', 'ID') +
+            thLabel('nombre', 'Nombre') +
+            thLabel('referencia', 'Referencia') +
+            thLabel('lote', 'Lote') +
+            thLabel('proveedor', 'Proveedor') +
+            thLabel('presentacion', 'Presentación') +
+            thLabel('fechaCaducidad', 'F. caducidad') +
+            thLabel('cantidadPresentacion', 'Cantidad presentación') +
+            thLabel('localizacion', 'Localización') +
+            thLabel('estado', 'Estado') +
+            thLabel('ultimaActualizacion', 'Última actualización') +
+            '<th>Días restantes</th>' +
+            '<th>Acciones</th>' +
+            '</tr></thead><tbody>';
+
+        for (var j = 0; j < data.length; j++) {
+            var it = data[j];
+            var dRest = diasRestantes(it.fechaCaducidad, it.sinCaducidad);
+            var cadStr = it.sinCaducidad ? 'No vence' : (it.fechaCaducidad ? new Date(it.fechaCaducidad).toLocaleDateString() : '');
+            var highlight = (dRest !== null && dRest <= 30) ? ' class="highlight"' : '';
+            html += '<tr' + highlight + '>' +
+                '<td>' + (it.id != null ? it.id : '') + '</td>' +
+                '<td>' + (it.nombre || '') + '</td>' +
+                '<td>' + (it.referencia || '') + '</td>' +
+                '<td>' + (it.lote || '') + '</td>' +
+                '<td>' + (it.proveedor || '') + '</td>' +
+                '<td>' + (it.presentacion || '') + '</td>' +
+                '<td>' + cadStr + '</td>' +
+                '<td>' + (it.cantidadPresentacion != null ? it.cantidadPresentacion : '') + '</td>' +
+                '<td>' + (it.localizacion || '') + '</td>' +
+                '<td>' + (it.estado || '') + '</td>' +
+                '<td>' + formatearFechaHora(it.ultimaActualizacion) + '</td>' +
+                '<td>' + (dRest !== null ? dRest : '') + '</td>' +
+                '<td>' +
+                    '<button class="btn btn-secondary" onclick="marcarEnUsoHist(' + it.id + ')">En uso</button> ' +
+                    '<button class="btn" onclick="editarHist(' + it.id + ')">Editar</button> ' +
+                    '<button class="btn btn-danger" onclick="eliminarHist(' + it.id + ')">Eliminar</button>' +
+                '</td>' +
+                '</tr>';
+        }
+
+        html += '</tbody></table>';
+        cont.innerHTML = html;
+
+        var ths = cont.querySelectorAll('th[data-col]');
+        for (var t = 0; t < ths.length; t++) {
+            ths[t].onclick = function() {
+                var col = this.getAttribute('data-col');
+                if (histSortCol === col) {
+                    histSortDir = (histSortDir === 'asc') ? 'desc' : 'asc';
+                } else {
+                    histSortCol = col;
+                    histSortDir = 'asc';
+                }
+                renderTablaHist();
+            };
+        }
+
+        actualizarDatalistsHist();
+    }
+
+    function renderDisponibilidadHist() {
+        var cont = document.getElementById('histTablaDisponibilidad');
+        if (!cont) return;
+
+        if (histologia.length === 0) {
+            cont.innerHTML = '<p class="small-text">No hay productos registrados.</p>';
+            return;
+        }
+
+        var filtro = document.getElementById('histFiltroDisponibilidad').value.toLowerCase();
+
+        var mapa = {};
+        for (var i = 0; i < histologia.length; i++) {
+            var it = histologia[i];
+            var ref = (it.referencia || 'SIN REFERENCIA');
+            if (!mapa[ref]) {
+                mapa[ref] = { referencia: ref, total: 0, nuevas: 0, enUso: 0 };
+            }
+            var cant = parseInt(it.cantidadPresentacion, 10);
+            if (isNaN(cant)) cant = 0;
+            mapa[ref].total += cant;
+            var e = (it.estado || '').toUpperCase();
+            if (e === 'NUEVO') mapa[ref].nuevas += cant;
+            if (e === 'EN USO') mapa[ref].enUso += cant;
+        }
+
+        var arr = Object.keys(mapa).map(function(k){ return mapa[k]; });
+
+        if (filtro) {
+            arr = arr.filter(function(r){ return r.referencia.toLowerCase().indexOf(filtro) !== -1; });
+        }
+
+        if (arr.length === 0) {
+            cont.innerHTML = '<p class="small-text">No hay resultados que coincidan con el filtro.</p>';
+            return;
+        }
+
+        arr.sort(function(a, b) {
+            var va = a[histDispSortCol];
+            var vb = b[histDispSortCol];
+            if (histDispSortCol === 'total' || histDispSortCol === 'nuevas' || histDispSortCol === 'enUso') {
+                va = parseInt(va, 10); if (isNaN(va)) va = 0;
+                vb = parseInt(vb, 10); if (isNaN(vb)) vb = 0;
+            } else {
+                va = (va || '').toString().toLowerCase();
+                vb = (vb || '').toString().toLowerCase();
+            }
+            if (va < vb) return (histDispSortDir === 'asc') ? -1 : 1;
+            if (va > vb) return (histDispSortDir === 'asc') ? 1 : -1;
+            return 0;
+        });
+
+        function thDisp(col, texto) {
+            var arrow = '';
+            if (histDispSortCol === col) arrow = (histDispSortDir === 'asc') ? ' ▲' : ' ▼';
+            return '<th data-dcol="' + col + '">' + texto + arrow + '</th>';
+        }
+
+        var html = '<table><thead><tr>' +
+            thDisp('referencia', 'Referencia') +
+            thDisp('total', 'Total unidades') +
+            thDisp('nuevas', 'Unidades NUEVAS') +
+            thDisp('enUso', 'Unidades EN USO') +
+            '</tr></thead><tbody>';
+
+        for (var k = 0; k < arr.length; k++) {
+            var info = arr[k];
+            html += '<tr>' +
+                '<td>' + info.referencia + '</td>' +
+                '<td>' + info.total + '</td>' +
+                '<td>' + info.nuevas + '</td>' +
+                '<td>' + info.enUso + '</td>' +
+                '</tr>';
+        }
+
+        html += '</tbody></table>';
+        cont.innerHTML = html;
+
+        var ths = cont.querySelectorAll('th[data-dcol]');
+        for (var t = 0; t < ths.length; t++) {
+            ths[t].onclick = function() {
+                var col = this.getAttribute('data-dcol');
+                if (histDispSortCol === col) {
+                    histDispSortDir = (histDispSortDir === 'asc') ? 'desc' : 'asc';
+                } else {
+                    histDispSortCol = col;
+                    histDispSortDir = 'asc';
+                }
+                renderDisponibilidadHist();
+            };
+        }
+    }
+
+    function renderAlertasCadHist() {
+        var cont = document.getElementById('histTablaAlertasCad');
+        if (!cont) return;
+
+        var arr = [];
+        for (var i = 0; i < histologia.length; i++) {
+            var it = histologia[i];
+            var d = diasRestantes(it.fechaCaducidad, it.sinCaducidad);
+            if (d === null) continue;
+            if (d <= 30) arr.push(it);
+        }
+
+        if (arr.length === 0) {
+            cont.innerHTML = '<p class="small-text">No hay productos con caducidad próxima.</p>';
+            return;
+        }
+
+        arr.sort(function(a, b) {
+            var da = diasRestantes(a.fechaCaducidad, a.sinCaducidad);
+            var db = diasRestantes(b.fechaCaducidad, b.sinCaducidad);
+            if (da === null) da = 9999;
+            if (db === null) db = 9999;
+            return da - db;
+        });
+
+        var html = '<table><thead><tr>' +
+            '<th>Nombre</th>' +
+            '<th>Referencia</th>' +
+            '<th>Lote</th>' +
+            '<th>Cantidad presentación</th>' +
+            '<th>F. caducidad</th>' +
+            '<th>Días restantes</th>' +
+            '</tr></thead><tbody>';
+
+        for (var j = 0; j < arr.length; j++) {
+            var it = arr[j];
+            var d = diasRestantes(it.fechaCaducidad, it.sinCaducidad);
+            var cadStr = it.sinCaducidad ? 'No vence' : (it.fechaCaducidad ? new Date(it.fechaCaducidad).toLocaleDateString() : '');
+            html += '<tr>' +
+                '<td>' + (it.nombre || '') + '</td>' +
+                '<td>' + (it.referencia || '') + '</td>' +
+                '<td>' + (it.lote || '') + '</td>' +
+                '<td>' + (it.cantidadPresentacion != null ? it.cantidadPresentacion : '') + '</td>' +
+                '<td>' + cadStr + '</td>' +
+                '<td>' + (d !== null ? d : '') + '</td>' +
+                '</tr>';
+        }
+
+        html += '</tbody></table>';
+        cont.innerHTML = html;
+    }
+
+    function renderAlertasStockHist() {
+        var cont = document.getElementById('histTablaAlertasStock');
+        if (!cont) return;
+
+        var arr = [];
+        for (var i = 0; i < histologia.length; i++) {
+            var it = histologia[i];
+            var cant = parseInt(it.cantidadPresentacion, 10);
+            if (isNaN(cant)) continue;
+            if (cant <= 2 && (it.estado || '').toUpperCase() !== 'DESCARTADO') {
+                arr.push(it);
+            }
+        }
+
+        if (arr.length === 0) {
+            cont.innerHTML = '<p class="small-text">No hay productos con bajo stock.</p>';
+            return;
+        }
+
+        arr.sort(function(a, b) {
+            var na = (a.nombre || '').toLowerCase();
+            var nb = (b.nombre || '').toLowerCase();
+            if (na < nb) return -1;
+            if (na > nb) return 1;
+            return 0;
+        });
+
+        var html = '<table><thead><tr>' +
+            '<th>Nombre</th>' +
+            '<th>Referencia</th>' +
+            '<th>Lote</th>' +
+            '<th>Cantidad presentación</th>' +
+            '<th>Estado</th>' +
+            '</tr></thead><tbody>';
+
+        for (var j = 0; j < arr.length; j++) {
+            var it = arr[j];
+            html += '<tr>' +
+                '<td>' + (it.nombre || '') + '</td>' +
+                '<td>' + (it.referencia || '') + '</td>' +
+                '<td>' + (it.lote || '') + '</td>' +
+                '<td>' + (it.cantidadPresentacion != null ? it.cantidadPresentacion : '') + '</td>' +
+                '<td>' + (it.estado || '') + '</td>' +
+                '</tr>';
+        }
+
+        html += '</tbody></table>';
+        cont.innerHTML = html;
+    }
+
+    function refrescarTodoHist() {
+        renderTablaHist();
+        renderDisponibilidadHist();
+        renderAlertasCadHist();
+        renderAlertasStockHist();
+    }
+
+    function validarCamposObligatorios() {
+        var errores = [];
+        function req(id, nombreCampo) {
+            var val = (document.getElementById(id).value || '').trim();
+            if (!val) errores.push(nombreCampo);
+            return val;
+        }
+        var nombre = req('histNombre', 'Nombre');
+        var referencia = req('histReferencia', 'Referencia');
+        var lote = req('histLote', 'Lote');
+        var proveedor = req('histProveedor', 'Proveedor');
+        var presentacion = req('histPresentacion', 'Presentación');
+        var loc = req('histLocalizacion', 'Localización');
+
+        var cadInput = (document.getElementById('histCaducidad').value || '').trim();
+        if (!cadInput && !histNoVenceFlag) {
+            errores.push('Fecha de caducidad (o marcar "No vence")');
+        }
+
+        var cantidadStr = (document.getElementById('histCantidad').value || '').trim();
+        var cantidad = parseInt(cantidadStr, 10);
+        if (!cantidadStr || isNaN(cantidad) || cantidad <= 0) {
+            errores.push('Cantidad por presentación (mayor que 0)');
+        }
+        if (errores.length > 0) {
+            alert('Faltan o son inválidos los siguientes campos:\n- ' + errores.join('\n- '));
+            return null;
+        }
+        return {
+            nombre: nombre,
+            referencia: referencia,
+            lote: lote,
+            proveedor: proveedor.toUpperCase(),
+            presentacion: presentacion,
+            caducidad: cadInput,
+            cantidad: cantidad,
+            localizacion: loc,
+            sinCaducidad: histNoVenceFlag
+        };
+    }
+
+    function guardarHist() {
+        var val = validarCamposObligatorios();
+        if (!val) return;
+
+        var estado = document.getElementById('histEstado').value || 'NUEVO';
+        var ahora = ahoraISO();
+
+        if (histEditId !== null) {
+            var item = null;
+            for (var i = 0; i < histologia.length; i++) {
+                if (histologia[i].id === histEditId) {
+                    item = histologia[i];
+                    break;
+                }
+            }
+            if (!item) {
+                alert('No se ha encontrado el registro a editar.');
+            } else {
+                item.nombre = val.nombre;
+                item.referencia = val.referencia;
+                item.lote = val.lote;
+                item.proveedor = val.proveedor;
+                item.presentacion = val.presentacion;
+                item.fechaCaducidad = val.caducidad;
+                item.cantidadPresentacion = val.cantidad;
+                item.localizacion = val.localizacion;
+                item.estado = estado;
+                item.sinCaducidad = val.sinCaducidad;
+                item.ultimaActualizacion = ahora;
+            }
+            histEditId = null;
+        } else {
+            var nuevo = {
+                id: generarIdHist(),
+                nombre: val.nombre,
+                referencia: val.referencia,
+                lote: val.lote,
+                proveedor: val.proveedor,
+                presentacion: val.presentacion,
+                fechaCaducidad: val.caducidad,
+                cantidadPresentacion: val.cantidad,
+                localizacion: val.localizacion,
+                estado: estado,
+                sinCaducidad: val.sinCaducidad,
+                ultimaActualizacion: ahora
+            };
+            histologia.push(nuevo);
+        }
+
+        guardarDatosHist();
+        limpiarFormularioHist();
+        refrescarTodoHist();
+    }
+
+    function limpiarFormularioHist() {
+        document.getElementById('histNombre').value = '';
+        document.getElementById('histReferencia').value = '';
+        document.getElementById('histLote').value = '';
+        document.getElementById('histProveedor').value = '';
+        document.getElementById('histPresentacion').value = '';
+        document.getElementById('histCaducidad').value = '';
+        document.getElementById('histCantidad').value = '0';
+        document.getElementById('histLocalizacion').value = '';
+        document.getElementById('histEstado').value = 'NUEVO';
+        histEditId = null;
+        histNoVenceFlag = false;
+    }
+
+    function marcarEnUsoHist(id) {
+        var item = null;
+        for (var i = 0; i < histologia.length; i++) {
+            if (histologia[i].id === id) {
+                item = histologia[i];
+                break;
+            }
+        }
+        if (!item) return;
+
+        var cantidadActual = parseInt(item.cantidadPresentacion, 10);
+        if (isNaN(cantidadActual) || cantidadActual <= 0) {
+            alert('La cantidad actual es 0 o no es válida.');
+            return;
+        }
+
+        var resp = prompt('¿Cuántas unidades de este producto pasarán a EN USO?', cantidadActual);
+        if (resp === null) return;
+        var unidades = parseInt(resp.trim(), 10);
+        if (isNaN(unidades) || unidades <= 0) {
+            alert('Número de unidades no válido.');
+            return;
+        }
+        if (unidades > cantidadActual) {
+            alert('No puedes poner en uso más unidades de las que hay.');
+            return;
+        }
+
+        var locMsg = '¿A qué localización van estas unidades EN USO?\n' +
+            'Escribe una de: SALA DE AUTOPSIA, ZONA SPECTRA, MESA DE REPARTO, ÁREA DE CORTE, ÁREA DE BLOQUES,\n' +
+            'SALA MACRO ARMARIO 1, SALA MACRO ARMARIO FLAMABLE, SALA MACRO, ALMACÉN.\n' +
+            '(Si dejas vacío, se mantiene la localización actual.)';
+        var respLoc = prompt(locMsg, item.localizacion || '');
+        var nuevaLoc = (respLoc || '').trim() || item.localizacion;
+
+        var ahora = ahoraISO();
+
+        if (unidades === cantidadActual) {
+            item.estado = 'EN USO';
+            item.localizacion = nuevaLoc;
+            item.ultimaActualizacion = ahora;
+        } else {
+            var nuevo = {
+                id: generarIdHist(),
+                nombre: item.nombre,
+                referencia: item.referencia,
+                lote: item.lote,
+                proveedor: item.proveedor,
+                presentacion: item.presentacion,
+                fechaCaducidad: item.fechaCaducidad,
+                cantidadPresentacion: unidades,
+                localizacion: nuevaLoc,
+                estado: 'EN USO',
+                sinCaducidad: item.sinCaducidad,
+                ultimaActualizacion: ahora
+            };
+            histologia.push(nuevo);
+            item.cantidadPresentacion = cantidadActual - unidades;
+            item.ultimaActualizacion = ahora;
+        }
+
+        guardarDatosHist();
+        refrescarTodoHist();
+    }
+
+    function editarHist(id) {
+        var item = null;
+        for (var i = 0; i < histologia.length; i++) {
+            if (histologia[i].id === id) {
+                item = histologia[i];
+                break;
+            }
+        }
+        if (!item) {
+            alert('No se ha encontrado el registro a editar.');
+            return;
+        }
+        histEditId = id;
+        document.getElementById('histNombre').value = item.nombre || '';
+        document.getElementById('histReferencia').value = item.referencia || '';
+        document.getElementById('histLote').value = item.lote || '';
+        document.getElementById('histProveedor').value = item.proveedor || '';
+        document.getElementById('histPresentacion').value = item.presentacion || '';
+        document.getElementById('histCaducidad').value = item.fechaCaducidad || '';
+        document.getElementById('histCantidad').value = (item.cantidadPresentacion != null ? item.cantidadPresentacion : '0');
+        document.getElementById('histLocalizacion').value = item.localizacion || '';
+        document.getElementById('histEstado').value = item.estado || 'NUEVO';
+        histNoVenceFlag = !!item.sinCaducidad;
+        cambiarTab('registro');
+    }
+
+    function eliminarHist(id) {
+        var idx = -1;
+        for (var i = 0; i < histologia.length; i++) {
+            if (histologia[i].id === id) {
+                idx = i;
+                break;
+            }
+        }
+        if (idx === -1) return;
+        if (!confirm('¿Seguro que quieres eliminar este producto?\n\nEsta acción no se puede deshacer.')) return;
+        histologia.splice(idx, 1);
+        guardarDatosHist();
+        refrescarTodoHist();
+    }
+
+    function exportarHistCSV() {
+        if (!histologia || histologia.length === 0) {
+            alert('No hay datos que exportar.');
+            return;
+        }
+        var sep = ',';
+        var lineas = [];
+        lineas.push([
+            'ID','Nombre','Referencia','Lote','Proveedor','Presentacion',
+            'FechaCaducidad','CantidadPresentacion','Localizacion','Estado','SinCaducidad','UltimaActualizacion'
+        ].join(sep));
+
+        for (var i = 0; i < histologia.length; i++) {
+            var it = histologia[i];
+            var cad = it.fechaCaducidad ? new Date(it.fechaCaducidad).toISOString().substring(0,10) : '';
+            var fila = [
+                it.id != null ? it.id : '',
+                it.nombre || '',
+                it.referencia || '',
+                it.lote || '',
+                it.proveedor || '',
+                it.presentacion || '',
+                cad,
+                it.cantidadPresentacion != null ? it.cantidadPresentacion : '',
+                it.localizacion || '',
+                it.estado || '',
+                it.sinCaducidad ? 'SI' : 'NO',
+                it.ultimaActualizacion || ''
+            ];
+            for (var j = 0; j < fila.length; j++) {
+                var v = String(fila[j]).replace(/"/g,'""');
+                fila[j] = '"' + v + '"';
+            }
+            lineas.push(fila.join(sep));
+        }
+
+        var csv = lineas.join('\r\n');
+        var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'inventario_histologia.csv';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+    }
+
+    function importarHistCSV(texto) {
+        var lineas = texto.split(/\r?\n/);
+        if (lineas.length <= 1) {
+            alert('El archivo CSV está vacío o no tiene datos.');
+            return;
+        }
+        for (var i = 1; i < lineas.length; i++) {
+            var linea = lineas[i].trim();
+            if (!linea) continue;
+            var cols = linea.split(',').map(function(x){ return x.replace(/"/g,'').trim(); });
+            if (cols.length < 3) continue;
+
+            var cantidad = parseInt(cols[7] || '0', 10);
+            if (isNaN(cantidad)) cantidad = 0;
+
+            var sinCad = false;
+            if (cols.length > 10) {
+                var sc = (cols[10] || '').toUpperCase();
+                sinCad = (sc === 'SI' || sc === 'TRUE' || sc === '1');
+            }
+
+            var nuevo = {
+                id: generarIdHist(),
+                nombre: cols[1] || '',
+                referencia: cols[2] || '',
+                lote: cols[3] || '',
+                proveedor: (cols[4] || '').toUpperCase(),
+                presentacion: cols[5] || '',
+                fechaCaducidad: cols[6] || '',
+                cantidadPresentacion: cantidad,
+                localizacion: cols[8] || '',
+                estado: cols[9] || 'NUEVO',
+                sinCaducidad: sinCad,
+                ultimaActualizacion: cols[11] || ahoraISO()
+            };
+            if (!nuevo.nombre && !nuevo.referencia) continue;
+            histologia.push(nuevo);
+        }
+        guardarDatosHist();
+        refrescarTodoHist();
+        alert('CSV importado correctamente.');
+    }
+
+    document.getElementById('btnGuardarHist').addEventListener('click', guardarHist);
+    document.getElementById('histBuscar').addEventListener('keyup', renderTablaHist);
+    document.getElementById('histFiltroDisponibilidad').addEventListener('keyup', renderDisponibilidadHist);
+    document.getElementById('histFiltroProveedor').addEventListener('change', renderTablaHist);
+    document.getElementById('btnExportHist').addEventListener('click', exportarHistCSV);
+    document.getElementById('btnImportHist').addEventListener('click', function(){
+        document.getElementById('histImportFile').click();
+    });
+    document.getElementById('histImportFile').addEventListener('change', function(evt){
+        var file = evt.target.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function(e){
+            importarHistCSV(e.target.result);
+        };
+        reader.readAsText(file, 'UTF-8');
+        evt.target.value = '';
+    });
+
+    cargarDatosHist();
+    refrescarTodoHist();
+</script>
+</body>
+</html>
